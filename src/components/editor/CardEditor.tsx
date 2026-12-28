@@ -12,6 +12,7 @@ import type { DesignSuggestion } from "@/types/design";
 import { DesignPreview } from "./DesignPreview";
 import { Sparkles, X, LoaderCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import type { ImageElement, CanvasElement } from "@/types/editor";
 
 export function CardEditor() {
   const {
@@ -42,6 +43,7 @@ export function CardEditor() {
     redo,
     groupElements,
     ungroupElements,
+    applyDesignWithHistory,
   } = useEditorState();
 
   const [exportFormat, setExportFormat] = useState<
@@ -184,6 +186,39 @@ export function CardEditor() {
       setIsGenerating(false);
     }
   }, [elements]);
+
+  const handleApplyDesign = useCallback(
+    (suggestion: DesignSuggestion) => {
+      // Preserve original image sources using their element IDs.
+      const originalImages = new Map(
+        elements
+          .filter(
+            (element): element is ImageElement => element.type === "image",
+          )
+          .map((image) => [image.id, image.src]),
+      );
+
+      // Restore image sources and retain the AI-generated layout.
+      const updatedElements: CanvasElement[] = suggestion.elements.map(
+        (element) => {
+          if (element.type === "image" && originalImages.has(element.id)) {
+            return {
+              ...element,
+              src: originalImages.get(element.id)!,
+            };
+          }
+
+          return element;
+        },
+      );
+
+      applyDesignWithHistory(updatedElements);
+
+      setShowSuggestions(false);
+      toast.success(`${suggestion.title} applied successfully!`);
+    },
+    [elements, applyDesignWithHistory],
+  );
 
   const handleExport = useCallback((format: "png" | "jpg" | "pdf") => {
     setExportFormat(format);
@@ -409,7 +444,10 @@ export function CardEditor() {
                     key={suggestion.id}
                     className="rounded-lg border p-3 space-y-3"
                   >
-                    <DesignPreview suggestion={suggestion} />
+                    <DesignPreview
+                      suggestion={suggestion}
+                      onApply={() => handleApplyDesign(suggestion)}
+                    />
                   </div>
                 ))}
               </>

@@ -3,9 +3,12 @@ import type { CSSProperties } from "react";
 import type { CanvasElement } from "@/types/editor";
 import type { DesignSuggestion } from "@/types/design";
 import * as LucideIcons from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Check } from "lucide-react";
 
 interface DesignPreviewProps {
   suggestion: DesignSuggestion;
+  onApply: () => void;
 }
 
 const CANVAS_WIDTH = 600;
@@ -138,9 +141,10 @@ function renderElement(element: CanvasElement): React.ReactNode {
   }
 }
 
-export function DesignPreview({ suggestion }: DesignPreviewProps) {
+export function DesignPreview({ suggestion, onApply }: DesignPreviewProps) {
   return (
     <div className="w-full space-y-3">
+      {/* Read-only design preview */}
       <div
         className="relative w-full overflow-hidden rounded-md border bg-white shadow-sm"
         style={{ aspectRatio: `${CANVAS_WIDTH} / ${CANVAS_HEIGHT}` }}
@@ -166,15 +170,24 @@ export function DesignPreview({ suggestion }: DesignPreviewProps) {
         </div>
       </div>
 
+      {/* Design information */}
       <div className="space-y-1">
         <h3 className="text-sm font-semibold">{suggestion.title}</h3>
+
         <p className="text-xs text-muted-foreground">
           {suggestion.description}
         </p>
+
         <p className="text-xs text-muted-foreground capitalize">
-          {suggestion.archetype.replace("/_/g", " ")}
+          {suggestion.archetype.replace(/_/g, " ")}
         </p>
       </div>
+
+      {/* Apply design */}
+      <Button onClick={onApply} className="w-full gap-2" size="sm">
+        <Check className="h-4 w-4" />
+        Apply Design
+      </Button>
     </div>
   );
 }
