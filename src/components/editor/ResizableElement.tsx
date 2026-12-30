@@ -443,6 +443,7 @@ export function ResizableElement({
         opacity: element.opacity,
         cursor: element.locked ? 'not-allowed' : (activeTool === 'select' ? 'move' : 'default'),
         transformOrigin: 'center center',
+        pointerEvents: element.name === 'Background' ? 'none' : 'auto',
       }}
       className={cn(
         'resizable-element select-none transition-shadow duration-100',
